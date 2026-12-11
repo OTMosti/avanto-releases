@@ -1,0 +1,136 @@
+# Bygger desktopappen Avanto for Mac og Windows og legger installasjonsfilene
+# under Releases i dette repoet. Appene som er installert, ser latest.json her
+# og tilbyr oppdateringen.
+#
+# Kildekoden ligger i det private repoet OTMosti/Avanto. Den hentes inn under
+# bygget med en lesenøkkel og publiseres aldri. Bygget kjører her fordi
+# GitHub Actions er gratis i offentlige repoer.
+#
+# Slik gir du ut en ny versjon:
+#   1. Øk "version" i apps/desktop/src-tauri/tauri.conf.json i Avanto og push til main.
+#   2. Actions → «Bygg Avanto» → Run workflow.
+#   3. Bygget lager et utkast under Releases. Se over det og trykk «Publish release»
+#      (eller kryss av for «publiser» når du starter bygget).
+#
+# Hemmeligheter i dette repoet (Settings → Secrets and variables → Actions):
+#   AVANTO_LESENOKKEL          fine-grained token, bare OTMosti/Avanto, Contents: Read-only
+#   TAURI_SIGNING_PRIVATE_KEY  innholdet i %USERPROFILE%\.tauri\avanto.key
+#
+# Sikkerhet: arbeidsflyten kan bare startes for hånd av noen med skrivetilgang
+# til repoet. Den kjører aldri på pull requests eller forks, så fremmede får
+# ikke tak i hemmelighetene.
+name: Bygg Avanto
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Gren eller tagg i Avanto som bygges
+        type: string
+        default: main
+      plattform:
+        description: Hvilke plattformer som bygges (bare én når den andre allerede er ute)
+        type: choice
+        default: begge
+        options: [begge, mac, windows]
+      mac_maskin:
+        description: GitHub-maskinen for Mac. Er macos-latest (Apple Silicon) full, prøv macos-15-intel.
+        type: choice
+        default: macos-latest
+        options: [macos-latest, macos-15-intel, macos-14]
+      publiser:
+        description: Publiser med en gang (ellers blir det et utkast du publiserer selv)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bygg
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          PLATTFORM: ${{ inputs.plattform }}
+          MAC: ${{ inputs.mac_maskin }}
+        run: |
+          mac="{\"platform\":\"$MAC\",\"mac\":true,\"args\":\"--target universal-apple-darwin\"}"
+          win='{"platform":"windows-latest","mac":false,"args":""}'
+          case "$PLATTFORM" in
+            mac) echo "matrix=[$mac]" >> "$GITHUB_OUTPUT" ;;
+            windows) echo "matrix=[$win]" >> "$GITHUB_OUTPUT" ;;
+            *) echo "matrix=[$mac,$win]" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.platform }}
+    # Bare dette steget får lov til å lage releases i dette repoet.
+    permissions:
+      contents: write
+    # Mac-maskinene hos GitHub kan stå lenge i kø. Selve bygget tar 4–10 minutter.
+    timeout-minutes: 60
+    env:
+      # Ikke skriv kompilatoradvarsler til den offentlige loggen (de viser kodelinjer).
+      RUSTFLAGS: -Awarnings
+    steps:
+      - name: Hent kildekoden fra det private repoet
+        uses: actions/checkout@v4
+        with:
+          repository: OTMosti/Avanto
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.AVANTO_LESENOKKEL }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.mac && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      - run: npm ci --no-audit --no-fund
+
+      # XProtect på GitHubs Mac-maskiner holder av og til dmg-filen opptatt,
+      # så hdiutil feiler med «Resource busy» (actions/runner-images#7522).
+      - name: Stopp XProtect før dmg
+        if: matrix.mac
+        run: |
+          sudo pkill -9 XProtect >/dev/null 2>&1 || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do pgrep XProtect >/dev/null || break; sleep 3; done
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          projectPath: apps/desktop
+          tauriScript: npx tauri
+          owner: OTMosti
+          repo: avanto-releases
+          releaseCommitish: main
+          tagName: v__VERSION__
+          releaseName: Avanto __VERSION__
+          releaseBody: Last ned installasjonsfilen for din maskin. Har du Avanto fra før, oppdaterer appen seg selv.
+          releaseDraft: ${{ !inputs.publiser }}
+          prerelease: false
+          uploadUpdaterJson: true
+          args: ${{ matrix.args }}

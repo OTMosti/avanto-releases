@@ -16,7 +16,7 @@
 #   AVANTO_LESENOKKEL          fine-grained token, bare OTMosti/Avanto, Contents: Read-only
 #   TAURI_SIGNING_PRIVATE_KEY  innholdet i %USERPROFILE%\.tauri\avanto.key
 #
-# Signering for macOS og Windows (valgfritt, se SIGNERING.md). Mangler de,
+# Signering for macOS og Windows (valgfritt, oppsett i docs/signering.md i Avanto). Mangler de,
 # bygges appen usignert som før, og loggen sier det med en advarsel.
 #   Mac (hemmeligheter): APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD,
 #     APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_PRIVATE_KEY

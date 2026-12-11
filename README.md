@@ -4,23 +4,39 @@ Et rolig sted for notater, oppgaver og kalender.
 
 ![Avanto med Kommende, et notat og innboksen side om side](bilder/oversikt.png)
 
-Avanto samler det du skriver, det du skal gjøre og det som står i kalenderen i én flate. Appen kjører lokalt på maskinen din, virker uten nett og er laget for å brukes fra tastaturet.
+Avanto samler det du skriver, det du skal gjøre og det som står i kalenderen i én flate. Appen kjører lokalt på maskinen din, virker uten nett og er laget for å brukes fra tastaturet. Notatene kan ligge som vanlige Markdown-filer, også i et Obsidian-hvelv du har fra før.
 
 Dette repoet inneholder bare installasjonsfilene. Kildekoden ligger privat.
 
 ## Hva den gjør
 
-- **Notater i Markdown.** Formateringen vises mens du skriver. Mapper, etiketter og `[[lenker]]` mellom notater.
-- **Oppgaver og avtaler sammen.** Skriv `- [ ]` i et notat, så blir det en oppgave. Dato og tid kan skrives rett i teksten, for eksempel «tannlege 14.1 kl 8.20».
-- **Kommende og kalender.** Avtaler, oppgaver og notater per dag, i én tidslinje.
-- **Rom.** Et rom er et eget sett med notater, oppgaver og kalendere. Du kan åpne en vanlig mappe som rom, og notatene blir `.md`-filer du kan åpne i hvilken som helst annen app, som en Obsidian-vault.
-- **Synk mellom enheter.** Logg inn med e-post for å holde et rom likt på flere maskiner. Endringer slås sammen, også når du har jobbet uten nett.
-- **Eksterne kalendere.** Koble til iCloud, Google eller Outlook og se og endre avtalene derfra i Avanto.
-- **Tastatur først.** `Ctrl K` / `⌘K` søker eller lager noe nytt, `/` på en tom linje setter inn overskrift, liste eller oppgave, og `?` viser alle hurtigtastene.
+**Notater**
+- Vanlig Markdown, der formateringen vises mens du skriver. Mapper, etiketter, `[[lenker]]` og callouts.
+- Favoritter og Nylig øverst i sidefeltet. Dra og slipp for å ordne rekkefølgen.
+- Omriss, infofelt og forhåndsvisning av lenker når du holder over dem.
+- Fokusmodus (`⌥⌘F` / `Ctrl Alt F`) skjuler alt annet enn teksten.
+
+**Oppgaver og kalender**
+- Kommende viser avtaler, oppgaver og notater per dag, i én tidslinje. Kalenderen viser hele uka.
+- Skriv dato og tid rett i teksten, for eksempel «tannlege 14.1 kl 8.20». Nye oppgaver får frist og liste der du lager dem.
+- Koble til iCloud, Google eller Outlook. Avtalene synkes begge veier, så det du endrer i Avanto, endres også der.
+
+**Mapper som Obsidian-hvelv**
+- Åpne en vanlig mappe som rom, og notatene er `.md`-filer du kan åpne i hvilken som helst annen app.
+- Et Obsidian-hvelv kan åpnes som det er: lenker med sti, callouts, egenskaper, avkrysninger med frist (📅) som i Tasks og enkle Dataview-lister. Avanto legger ikke egne felt inn i filene dine.
+
+**Synk mellom enheter**
+- Logg inn med e-post for å holde et rom likt på flere maskiner. Hvert notat synkes for seg, og endringer slås sammen, også når du har jobbet uten nett.
+- Mapper og notater kan merkes «Bare på denne enheten», så de aldri forlater maskinen.
+
+**Tastatur først**
+- `⌘K` / `Ctrl K` søker eller lager noe nytt, `/` på en tom linje setter inn overskrift, liste eller oppgave, og `?` viser alle hurtigtastene.
 
 ![Kalenderen med en uke av avtaler og oppgaver](bilder/kalender.png)
 
-![Et notat med etikett, koblet oppgave og lenke til et annet notat](bilder/notat.png)
+![Et notat med callout og koblet oppgave, og Favoritter og Nylig i sidefeltet](bilder/notat.png)
+
+![Samme notat i fokusmodus](bilder/fokus.png)
 
 _Skjermbildene viser oppdiktede demodata._
 
@@ -57,5 +73,6 @@ Avanto ser etter nye versjoner når den starter og hver sjette time, og spør f�
 ## Data og personvern
 
 - Alt lagres lokalt på maskinen din. Avanto virker uten konto og uten nett.
+- Det du merker «Bare på denne enheten», sendes aldri til synkserveren.
 - Synk og eksterne kalendere går via en synkserver og krever innlogging. Serveradressen kan byttes under **Innstillinger → Synk**.
 - Avanto er et personlig prosjekt i tidlig fase. Ta gjerne vare på en kopi av det som er viktig.

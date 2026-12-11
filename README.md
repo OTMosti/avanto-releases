@@ -4,6 +4,9 @@
 
 [Download for Mac and Windows](https://github.com/OTMosti/avanto-releases/releases/latest) · [Norsk](README.no.md)
 
+> [!NOTE]
+> Avanto works fully on your own machine for everyone. Sync, sharing and Google, Outlook and iCloud calendars run on a private server and are invite-only for now.
+
 ![Avanto with Upcoming, a note and the inbox side by side](images/overview.png)
 
 Most people keep notes in one app, tasks in another and their calendar in a third, and the day falls apart in between. Avanto puts them on one timeline. Your notes stay plain Markdown files on your own disk, and nothing leaves your machine unencrypted.
@@ -65,7 +68,7 @@ Avanto checks for new versions at startup and every six hours, and asks before i
 ## Your data
 
 - Everything is stored on your machine first. Avanto works without an account and without a network.
-- Sync and calendar connections go through a sync server and need a sign-in. The server address can be changed under **Settings → Sync**.
+- Sync, sharing and calendar connections go through a private sync server and need a sign-in. Only invited accounts can sign up for now. The server address can be changed under **Settings → Sync**.
 - Avanto is an early personal project. Keep a copy of anything important.
 
 The source code is private. This repository only holds the installers.

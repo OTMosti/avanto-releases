@@ -4,6 +4,9 @@
 
 [Last ned for Mac og Windows](https://github.com/OTMosti/avanto-releases/releases/latest) · [English](README.md)
 
+> [!NOTE]
+> Avanto virker fullt ut på din egen maskin for alle. Synk, deling og kalendere fra Google, Outlook og iCloud går via en privat server og er foreløpig bare for inviterte.
+
 ![Avanto med Kommende, et notat og innboksen side om side](bilder/oversikt.png)
 
 De fleste har notatene i én app, oppgavene i en annen og kalenderen i en tredje, og dagen faller fra hverandre et sted mellom dem. Avanto legger alt på én tidslinje. Notatene er vanlige Markdown-filer på din egen disk, og ingenting forlater maskinen ukryptert.
@@ -65,7 +68,7 @@ Avanto ser etter nye versjoner når den starter og hver sjette time, og spør f�
 ## Dataene dine
 
 - Alt lagres først på maskinen din. Avanto virker uten konto og uten nett.
-- Synk og kalenderkoblinger går via en synkserver og krever innlogging. Serveradressen kan byttes under **Innstillinger → Synk**.
+- Synk, deling og kalenderkoblinger går via en privat synkserver og krever innlogging. Foreløpig kan bare inviterte kontoer registrere seg. Serveradressen kan byttes under **Innstillinger → Synk**.
 - Avanto er et personlig prosjekt i tidlig fase. Ta gjerne vare på en kopi av det som er viktig.
 
 Kildekoden er privat. Dette repoet inneholder bare installasjonsfilene.

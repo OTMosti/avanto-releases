@@ -1,61 +1,53 @@
 # Avanto
 
-Et rolig sted for notater, oppgaver og kalender.
+**Your notes, tasks and calendar in one calm, local-first app.**
 
-![Avanto med Kommende, et notat og innboksen side om side](bilder/oversikt.png)
+[Download for Mac and Windows](https://github.com/OTMosti/avanto-releases/releases/latest) · [Norsk](README.no.md)
 
-Avanto samler det du skriver, det du skal gjøre og det som står i kalenderen i én flate. Appen kjører lokalt på maskinen din, virker uten nett og er laget for å brukes fra tastaturet. Notatene kan ligge som vanlige Markdown-filer, også i et Obsidian-hvelv du har fra før.
+![Avanto with Upcoming, a note and the inbox side by side](images/overview.png)
 
-Dette repoet inneholder bare installasjonsfilene. Kildekoden ligger privat.
+Most people keep notes in one app, tasks in another and their calendar in a third, and the day falls apart in between. Avanto puts them on one timeline. Your notes stay plain Markdown files on your own disk, and nothing leaves your machine unencrypted.
 
-## Hva den gjør
+## Why Avanto
 
-**Notater**
-- Vanlig Markdown, der formateringen vises mens du skriver. Mapper, etiketter, `[[lenker]]` og callouts.
-- Favoritter og Nylig øverst i sidefeltet. Dra og slipp for å ordne rekkefølgen.
-- Omriss, infofelt og forhåndsvisning av lenker når du holder over dem.
-- Fokusmodus (`⌥⌘F` / `Ctrl Alt F`) skjuler alt annet enn teksten.
+**One timeline for everything.** Events, tasks and dated notes sit side by side in Upcoming and the week view. Meeting notes link to the meeting, and tasks written in a note show up on the right day.
 
-**Oppgaver og kalender**
-- Kommende viser avtaler, oppgaver og notater per dag, i én tidslinje. Kalenderen viser hele uka.
-- Skriv dato og tid rett i teksten, for eksempel «tannlege 14.1 kl 8.20». Nye oppgaver får frist og liste der du lager dem.
-- Koble til iCloud, Google eller Outlook. Avtalene synkes begge veier, så det du endrer i Avanto, endres også der.
+**Your real calendars, both ways.** Connect Google, Outlook and iCloud, or the Calendar app on your Mac. What you change in Avanto lands in the real calendar, and what changes there shows up in Avanto.
 
-**Mapper som Obsidian-hvelv**
-- Åpne en vanlig mappe som rom, og notatene er `.md`-filer du kan åpne i hvilken som helst annen app.
-- Et Obsidian-hvelv kan åpnes som det er: lenker med sti, callouts, egenskaper, avkrysninger med frist (📅) som i Tasks og enkle Dataview-lister. Avanto legger ikke egne felt inn i filene dine.
+**Your files, not a database.** Open any folder as a room, and every note is a `.md` file you own. Existing Obsidian vaults open as they are: wiki links, callouts, properties, Tasks-style due dates and simple Dataview lists. Avanto doesn't add its own fields to your files.
 
-**Synk mellom enheter**
-- Logg inn med e-post for å holde et rom likt på flere maskiner. Hvert notat synkes for seg, og endringer slås sammen, også når du har jobbet uten nett.
-- Mapper og notater kan merkes «Bare på denne enheten», så de aldri forlater maskinen.
+**Sync you don't have to trust.** Rooms sync between devices end-to-end encrypted, so the server only stores data it can't read. Anything marked “Only on this device” never leaves the machine at all.
 
-**Tastatur først**
-- `⌘K` / `Ctrl K` søker eller lager noe nytt, `/` på en tom linje setter inn overskrift, liste eller oppgave, og `?` viser alle hurtigtastene.
+**Share a room, not your whole life.** Invite people to a single room, comment right on the text, and see who's responsible for what. Every note keeps its history, so you can compare and restore earlier versions.
 
-![Kalenderen med en uke av avtaler og oppgaver](bilder/kalender.png)
+**Type it the way you'd say it.** “Lunch with Sara tomorrow at 12”, “Gym every mon and thu”, “Review thursday in 2 weeks”. Avanto finds the date, time and repetition, and you can undo the guess.
 
-![Et notat med callout og koblet oppgave, og Favoritter og Nylig i sidefeltet](bilder/notat.png)
+**Built for the keyboard.** `⌘K` searches or creates anything, `/` inserts blocks, `?` lists every shortcut, and focus mode (`⌥⌘F`) hides everything but the text.
 
-![Samme notat i fokusmodus](bilder/fokus.png)
+![The week view with events from several calendars and tasks](images/calendar.png)
 
-_Skjermbildene viser oppdiktede demodata._
+![A comment thread on a sentence in a note](images/comments.png)
 
-## Last ned
+![The same note in focus mode](images/focus.png)
 
-Hent siste versjon under **[Releases](https://github.com/OTMosti/avanto-releases/releases/latest)**.
+_Screenshots use made-up demo data._
 
-| System | Fil |
+## Install
+
+Get the latest version from **[Releases](https://github.com/OTMosti/avanto-releases/releases/latest)**.
+
+| System | File |
 | --- | --- |
-| Mac (Apple Silicon og Intel) | `Avanto_x.y.z_universal.dmg` |
-| Windows 10 og 11 | `Avanto_x.y.z_x64-setup.exe` (eller `.msi`) |
+| Mac (Apple Silicon and Intel) | `Avanto_x.y.z_universal.dmg` |
+| Windows 10 and 11 | `Avanto_x.y.z_x64-setup.exe` (or `.msi`) |
 
-De andre filene (`.sig`, `.tar.gz`, `latest.json`) brukes av de automatiske oppdateringene og trengs ikke for å installere.
+The other files (`.sig`, `.tar.gz`, `latest.json`) are used by automatic updates and aren't needed to install.
 
 ### Mac
 
-1. Åpne `.dmg`-filen og dra Avanto til Programmer.
-2. Første gang sier macOS at appen ikke kan åpnes, fordi den ikke er signert av Apple. Gå til **Systeminnstillinger → Personvern og sikkerhet**, bla ned og trykk **Åpne likevel**.
-3. Sier macOS at appen er «skadet», kjør dette i Terminal og prøv igjen:
+1. Open the `.dmg` and drag Avanto to Applications.
+2. The first time, macOS says the app can't be opened because it isn't signed by Apple. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+3. If macOS says the app is “damaged”, run this in Terminal and try again:
 
    ```sh
    xattr -cr /Applications/Avanto.app
@@ -63,16 +55,17 @@ De andre filene (`.sig`, `.tar.gz`, `latest.json`) brukes av de automatiske oppd
 
 ### Windows
 
-1. Kjør `setup.exe`.
-2. Viser Windows «Windows beskyttet PC-en», trykk **Mer informasjon** og så **Kjør likevel**. Advarselen kommer fordi appen ikke er signert med et kjøpt sertifikat.
+1. Run the `setup.exe`.
+2. If Windows shows “Windows protected your PC”, click **More info** and then **Run anyway**. The warning appears because the app isn't signed with a paid certificate.
 
-## Oppdateringer
+## Updates
 
-Avanto ser etter nye versjoner når den starter og hver sjette time, og spør før den installerer. Du kan også sjekke under **Innstillinger → Om Avanto → Se etter oppdateringer**. Oppdateringene er signert, og appen installerer bare filer som er signert med Avantos egen nøkkel.
+Avanto checks for new versions at startup and every six hours, and asks before installing. You can also check under **Settings → About Avanto → Check for updates**. Updates are signed, and the app only installs files signed with Avanto's own key.
 
-## Data og personvern
+## Your data
 
-- Alt lagres lokalt på maskinen din. Avanto virker uten konto og uten nett.
-- Det du merker «Bare på denne enheten», sendes aldri til synkserveren.
-- Synk og eksterne kalendere går via en synkserver og krever innlogging. Serveradressen kan byttes under **Innstillinger → Synk**.
-- Avanto er et personlig prosjekt i tidlig fase. Ta gjerne vare på en kopi av det som er viktig.
+- Everything is stored on your machine first. Avanto works without an account and without a network.
+- Sync and calendar connections go through a sync server and need a sign-in. The server address can be changed under **Settings → Sync**.
+- Avanto is an early personal project. Keep a copy of anything important.
+
+The source code is private. This repository only holds the installers.

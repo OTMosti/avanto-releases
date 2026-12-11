@@ -16,6 +16,15 @@
 #   AVANTO_LESENOKKEL          fine-grained token, bare OTMosti/Avanto, Contents: Read-only
 #   TAURI_SIGNING_PRIVATE_KEY  innholdet i %USERPROFILE%\.tauri\avanto.key
 #
+# Signering for macOS og Windows (valgfritt, oppsett i docs/signering.md i Avanto). Mangler de,
+# bygges appen usignert som før, og loggen sier det med en advarsel.
+#   Mac (hemmeligheter): APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD,
+#     APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_PRIVATE_KEY
+#   Windows (variabler, ikke hemmelige): AZURE_CLIENT_ID, AZURE_TENANT_ID,
+#     AZURE_SUBSCRIPTION_ID, ARTIFACT_SIGNING_ENDPOINT,
+#     ARTIFACT_SIGNING_ACCOUNT, ARTIFACT_SIGNING_PROFILE
+#   Windows logger inn i Azure med GitHubs OIDC, så ingen Azure-passord lagres her.
+#
 # Sikkerhet: arbeidsflyten kan bare startes for hånd av noen med skrivetilgang
 # til repoet. Den kjører aldri på pull requests eller forks, så fremmede får
 # ikke tak i hemmelighetene.
@@ -81,8 +90,10 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.platform }}
     # Bare dette steget får lov til å lage releases i dette repoet.
+    # id-token: write lar Windows-bygget logge inn i Azure uten lagret passord (OIDC).
     permissions:
       contents: write
+      id-token: write
     # Mac-maskinene hos GitHub kan stå lenge i kø. Selve bygget tar 4–10 minutter.
     timeout-minutes: 60
     env:
@@ -120,6 +131,111 @@ jobs:
           sudo pkill -9 XProtect >/dev/null 2>&1 || true
           for i in 1 2 3 4 5 6 7 8 9 10; do pgrep XProtect >/dev/null || break; sleep 3; done
 
+      # Mac: Developer ID-sertifikat + notarisering hos Apple. Tauri importerer
+      # sertifikatet i en midlertidig nøkkelring, signerer, sender appen til
+      # notarisering og stifter billetten på. Variablene settes bare når
+      # hemmelighetene finnes, ellers bygges appen usignert som før.
+      - name: Klargjør Mac-signering
+        if: matrix.mac
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          CERT_PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+          API_P8: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          set +x
+          if [ -z "$CERT" ]; then
+            echo "::warning::Mac-appen blir IKKE signert (hemmeligheten APPLE_CERTIFICATE finnes ikke)."
+            exit 0
+          fi
+          if [ -z "$CERT_PW" ] || [ -z "$API_ISSUER" ] || [ -z "$API_KEY" ] || [ -z "$API_P8" ]; then
+            echo "::error::APPLE_CERTIFICATE finnes, men APPLE_CERTIFICATE_PASSWORD, APPLE_API_ISSUER, APPLE_API_KEY eller APPLE_API_PRIVATE_KEY mangler. Signert uten notarisering gir fortsatt advarsel, så bygget stopper."
+            exit 1
+          fi
+          # base64 fra Windows (certutil) har linjeskift; Tauri vil ha én linje.
+          CERT_EN_LINJE=$(printf '%s' "$CERT" | tr -d ' \r\n')
+          echo "::add-mask::$CERT_EN_LINJE"
+          KEYDIR="$RUNNER_TEMP/private_keys"
+          mkdir -p "$KEYDIR"
+          umask 077
+          printf '%s\n' "$API_P8" > "$KEYDIR/AuthKey_$API_KEY.p8"
+          {
+            echo "APPLE_CERTIFICATE=$CERT_EN_LINJE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$CERT_PW"
+            echo "APPLE_API_ISSUER=$API_ISSUER"
+            echo "APPLE_API_KEY=$API_KEY"
+            echo "APPLE_API_KEY_PATH=$KEYDIR/AuthKey_$API_KEY.p8"
+          } >> "$GITHUB_ENV"
+          echo "Mac-appen signeres og notariseres."
+
+      # Windows: Azure Artifact Signing. Innlogging med GitHubs OIDC-token mot en
+      # App Registration med «federated credential» for main i dette repoet.
+      - name: Logg inn i Azure for Windows-signering
+        if: ${{ !matrix.mac && vars.ARTIFACT_SIGNING_ACCOUNT != '' }}
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Installer .NET for signeringsklienten
+        if: ${{ !matrix.mac && vars.ARTIFACT_SIGNING_ACCOUNT != '' }}
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Klargjør Windows-signering
+        id: winsign
+        if: ${{ !matrix.mac }}
+        shell: pwsh
+        env:
+          ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+        run: |
+          if (-not $env:ACCOUNT) {
+            Write-Output "::warning::Windows-appen blir IKKE signert (variabelen ARTIFACT_SIGNING_ACCOUNT finnes ikke)."
+            exit 0
+          }
+          if (-not $env:ENDPOINT -or -not $env:PROFILE) {
+            Write-Output "::error::ARTIFACT_SIGNING_ENDPOINT eller ARTIFACT_SIGNING_PROFILE mangler."
+            exit 1
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'artifact-signing'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          # Microsofts signeringsklient (dlib) for signtool, fast versjon.
+          $ver = '1.0.151'
+          $pkg = Join-Path $dir 'client.zip'
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.artifactsigning.client/$ver/microsoft.artifactsigning.client.$ver.nupkg" -OutFile $pkg
+          Expand-Archive $pkg -DestinationPath (Join-Path $dir 'client') -Force
+          $dlib = Join-Path $dir 'client\bin\x64\Azure.CodeSigning.Dlib.dll'
+          if (-not (Test-Path $dlib)) { Write-Output "::error::Fant ikke Azure.CodeSigning.Dlib.dll"; exit 1 }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $signtool) { Write-Output "::error::Fant ikke signtool.exe"; exit 1 }
+          # Bare Azure CLI-innloggingen fra steget over skal brukes.
+          $metadata = Join-Path $dir 'metadata.json'
+          @{
+            Endpoint = $env:ENDPOINT
+            CodeSigningAccountName = $env:ACCOUNT
+            CertificateProfileName = $env:PROFILE
+            ExcludeCredentials = @(
+              'EnvironmentCredential', 'ManagedIdentityCredential', 'WorkloadIdentityCredential',
+              'SharedTokenCacheCredential', 'VisualStudioCredential', 'VisualStudioCodeCredential',
+              'AzurePowerShellCredential', 'AzureDeveloperCliCredential', 'InteractiveBrowserCredential'
+            )
+          } | ConvertTo-Json | Set-Content -Encoding utf8 $metadata
+          # Tauri kjører denne for hver fil (app, installasjonsprogram, avinstallering).
+          $conf = Join-Path $dir 'tauri.signering.json'
+          @{ bundle = @{ windows = @{ signCommand = @{
+            cmd = $signtool.FullName
+            args = @('sign', '/fd', 'SHA256', '/tr', 'http://timestamp.acs.microsoft.com', '/td', 'SHA256',
+                     '/d', 'Avanto', '/dlib', $dlib, '/dmdf', $metadata, '%1')
+          } } } } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $conf
+          "config=$($conf -replace '\\', '/')" >> $env:GITHUB_OUTPUT
+          Write-Output "Windows-appen signeres med Artifact Signing ($env:ACCOUNT / $env:PROFILE)."
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -140,4 +256,29 @@ jobs:
           releaseDraft: ${{ !inputs.publiser }}
           prerelease: false
           uploadUpdaterJson: true
-          args: ${{ matrix.args }}
+          args: ${{ matrix.args }} ${{ steps.winsign.outputs.config && format('--config {0}', steps.winsign.outputs.config) || '' }}
+
+      # Sjekk at signaturene faktisk sitter, så et usignert bygg ikke slipper ut ved en feil.
+      - name: Kontroller Mac-signatur
+        if: ${{ matrix.mac && env.APPLE_CERTIFICATE != '' }}
+        run: |
+          app=$(find apps/desktop/src-tauri/target -maxdepth 5 -path '*/bundle/macos/*.app' | head -1)
+          echo "Sjekker $app"
+          codesign --verify --deep --strict -v "$app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute -v "$app" || echo "::warning::spctl godtok ikke appen på byggemaskinen. Test på en vanlig Mac før du publiserer."
+
+      - name: Kontroller Windows-signatur
+        if: ${{ !matrix.mac && steps.winsign.outputs.config != '' }}
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem apps/desktop/src-tauri/target/release/bundle -Recurse -Include *.exe, *.msi
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            Write-Output "$($f.Name): $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { exit 1 }
+          }
+
+      - name: Rydd bort Apple-nøkkelen
+        if: ${{ always() && matrix.mac }}
+        run: rm -rf "$RUNNER_TEMP/private_keys"

@@ -42,6 +42,10 @@ on:
         description: Publiser med en gang (ellers blir det et utkast du publiserer selv)
         type: boolean
         default: false
+      notater:
+        description: Hva som er nytt (vises øverst i releasen, Markdown)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -129,7 +133,10 @@ jobs:
           releaseCommitish: main
           tagName: v__VERSION__
           releaseName: Avanto __VERSION__
-          releaseBody: Last ned installasjonsfilen for din maskin. Har du Avanto fra før, oppdaterer appen seg selv.
+          releaseBody: |
+            ${{ inputs.notater }}
+
+            Last ned installasjonsfilen for din maskin. Har du Avanto fra før, oppdaterer appen seg selv.
           releaseDraft: ${{ !inputs.publiser }}
           prerelease: false
           uploadUpdaterJson: true

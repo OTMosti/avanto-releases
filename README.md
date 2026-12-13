@@ -7,7 +7,7 @@
 > [!NOTE]
 > Avanto works fully on your own machine for everyone. Sync, sharing and Google, Outlook and iCloud calendars run on a private server and are invite-only for now.
 
-![Avanto with Upcoming, a note and the inbox side by side](images/overview.png)
+![Avanto with Upcoming, a note in reading view with an embedded note, and the inbox with a notification from Claude](images/overview.png)
 
 Most people keep notes in one app, tasks in another and their calendar in a third, and the day falls apart in between. Avanto puts them on one timeline. Your notes stay plain Markdown files on your own disk, and nothing leaves your machine unencrypted.
 
@@ -37,9 +37,9 @@ Most people keep notes in one app, tasks in another and their calendar in a thir
 
 ![The week view with events from several calendars and tasks](images/calendar.png)
 
-![A comment thread on a sentence in a note](images/comments.png)
+![Claude replying to a comment on a sentence in a note](images/comments.png)
 
-![The same note in focus mode](images/focus.png)
+![Settings → AI access with access per room and the log of changes from Claude](images/ai-access.png)
 
 _Screenshots use made-up demo data._
 

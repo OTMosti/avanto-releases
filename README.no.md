@@ -7,7 +7,7 @@
 > [!NOTE]
 > Avanto virker fullt ut på din egen maskin for alle. Synk, deling og kalendere fra Google, Outlook og iCloud går via en privat server og er foreløpig bare for inviterte.
 
-![Avanto med Kommende, et notat og innboksen side om side](bilder/oversikt.png)
+![Avanto med Kommende, et notat i lesevisning med et innebygd notat, og innboksen med et varsel fra Claude](bilder/oversikt.png)
 
 De fleste har notatene i én app, oppgavene i en annen og kalenderen i en tredje, og dagen faller fra hverandre et sted mellom dem. Avanto legger alt på én tidslinje. Notatene er vanlige Markdown-filer på din egen disk, og ingenting forlater maskinen ukryptert.
 
@@ -35,11 +35,11 @@ De fleste har notatene i én app, oppgavene i en annen og kalenderen i en tredje
 
 **Laget for tastaturet.** `⌘K` søker eller lager hva som helst, `/` setter inn blokker, `?` viser alle hurtigtastene, `G T` åpner dagens dagsnotat, `⌥⌘E` bytter til lesevisning, og fokusmodus (`⌥⌘F`) skjuler alt annet enn teksten. På Windows bruker du `Ctrl` for `⌘` (lesevisning er `Ctrl+Alt+R`).
 
-![Kalenderen med en uke av avtaler og oppgaver](bilder/kalender.png)
+![Ukevisningen med avtaler fra flere kalendere og oppgaver](bilder/kalender.png)
 
-![Et notat med callout og koblet oppgave, og Favoritter og Nylig i sidefeltet](bilder/notat.png)
+![Claude svarer på en kommentar til en setning i et notat](bilder/kommentarer.png)
 
-![Samme notat i fokusmodus](bilder/fokus.png)
+![Innstillinger → AI-tilgang med tilgang per rom og loggen over endringer fra Claude](bilder/ai-tilgang.png)
 
 _Skjermbildene viser oppdiktede demodata._
 

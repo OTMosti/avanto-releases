@@ -1,4 +1,9 @@
-# Avanto
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/logo-liggende-mork.svg">
+    <img src="logo/logo-liggende-lys.svg" alt="Avanto" height="96">
+  </picture>
+</h1>
 
 **Notater, oppgaver og kalender i én rolig app som bor på maskinen din.**
 

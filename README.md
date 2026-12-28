@@ -1,4 +1,9 @@
-# Avanto
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/logo-liggende-mork.svg">
+    <img src="logo/logo-liggende-lys.svg" alt="Avanto" height="96">
+  </picture>
+</h1>
 
 **Your notes, tasks and calendar in one calm, local-first app.**
 
